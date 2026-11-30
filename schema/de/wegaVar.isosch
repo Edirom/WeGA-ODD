@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schema xmlns="http://purl.oclc.org/dsdl/schematron" queryBinding="xslt2">
    <title>ISO Schematron rules</title>
-   <!-- This file generated 2026-11-12T11:21:28Z by 'extract-isosch.xsl'. -->
+   <!-- This file generated 2026-11-30T20:04:35Z by 'extract-isosch.xsl'. -->
    <!-- ********************* -->
    <!-- namespaces, declared: -->
    <!-- ********************* -->
@@ -486,6 +486,9 @@
          <assert test="tei:desc[not(@type)]">Events within a timeline must provide at least one desc without @type (the description of the event).</assert>
          <report test="count(tei:desc[@type='date']) gt 1">Events within a timeline must not provide more than one desc of @type 'date' (the date detail).</report>
          <report test="@to and not(@from)">Events within a timeline must not provide @to without @from.</report>
+         <assert test="@when or @from">Events within a timeline must provide a date, either @when or @from.</assert>
+         <report test="@from and @to and (for $length in min((string-length(@from), string-length(@to))) return substring(@to, 1, $length) lt substring(@from, 1, $length))">The @to of an event within a timeline must not be earlier than its @from.</report>
+         <report test="(@when, @from)[1] and preceding-sibling::tei:event[1]/(@when, @from)[1]/substring(., 1, 4) gt substring((@when, @from)[1], 1, 4)">Events within a timeline must be in chronological order: the year of this event is earlier than the year of the preceding event.</report>
       </rule>
    </pattern>
    <pattern id="schematron-constraint-timeline-event-descs-93">
