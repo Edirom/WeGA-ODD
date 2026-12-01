@@ -220,7 +220,7 @@
     <xsl:template match="teix:egXML"/>
     <xsl:template match="ptr[starts-with(@target, '#')]"/>
     <xsl:template match="@rend[parent::del or parent::closer]" priority="1"/>
-    <xsl:template match="@place[.='mixed']"/>
+    <xsl:template match="@place[.=('mixed', 'displaced')]"/>
     <xsl:template match="@decls"/>
     <xsl:template match="@sameAs"/>
     
