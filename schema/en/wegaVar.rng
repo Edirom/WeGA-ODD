@@ -5,7 +5,7 @@
          xmlns:xlink="http://www.w3.org/1999/xlink"
          datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes"
          ns="http://www.tei-c.org/ns/1.0"><!--
-Schema generated from ODD source 2026-11-30T20:04:33Z. . 
+Schema generated from ODD source 2026-12-01T14:45:15Z. . 
 TEI Edition: P5 Version 4.10.2. Last updated on 4th September 2025, revision bcfa98f42 
 TEI Edition Location: https://www.tei-c.org/Vault/P5/4.10.2/ 
   
@@ -5561,14 +5561,20 @@ Suggested values include: 1] ISBN; 2] ISSN; 3] DOI; 4] URI; 5] VIAF; 6] ESTC; 7]
                       xmlns:sch="http://purl.oclc.org/dsdl/schematron"
                       xmlns:xi="http://www.w3.org/2001/XInclude"
                       context="tei:listEvent[@type='timeline']/tei:event">
+               <sch:let name="start"
+                        value="(@when, @from)[1]/(if (. castable as xs:date) then xs:date(.) else if (. castable as xs:gYear) then xs:date(concat(., '-01-01')) else ())"/>
+               <sch:let name="end"
+                        value="@to/(if (. castable as xs:date) then xs:date(.) else if (. castable as xs:gYear) then xs:date(concat(., '-12-31')) else ())"/>
+               <sch:let name="previous"
+                        value="preceding-sibling::tei:event[1]/(@when, @from)[1]/(if (. castable as xs:date) then xs:date(.) else if (. castable as xs:gYear) then xs:date(concat(., '-01-01')) else ())"/>
                <sch:assert test="@type=('archive', 'edition', 'outreach', 'honour', 'publication')">Events within a timeline must provide a @type of 'archive', 'edition', 'outreach', 'honour', or 'publication'.</sch:assert>
                <sch:report test="@subtype[not(.='highlight')]">The only @subtype allowed for events within a timeline is 'highlight'.</sch:report>
                <sch:assert test="tei:desc[not(@type)]">Events within a timeline must provide at least one desc without @type (the description of the event).</sch:assert>
                <sch:report test="count(tei:desc[@type='date']) gt 1">Events within a timeline must not provide more than one desc of @type 'date' (the date detail).</sch:report>
                <sch:report test="@to and not(@from)">Events within a timeline must not provide @to without @from.</sch:report>
                <sch:assert test="@when or @from">Events within a timeline must provide a date, either @when or @from.</sch:assert>
-               <sch:report test="@from and @to and (for $length in min((string-length(@from), string-length(@to))) return substring(@to, 1, $length) lt substring(@from, 1, $length))">The @to of an event within a timeline must not be earlier than its @from.</sch:report>
-               <sch:report test="(@when, @from)[1] and preceding-sibling::tei:event[1]/(@when, @from)[1]/substring(., 1, 4) gt substring((@when, @from)[1], 1, 4)">Events within a timeline must be in chronological order: the year of this event is earlier than the year of the preceding event.</sch:report>
+               <sch:report test="@from and $end lt $start">The @to of an event within a timeline must not be earlier than its @from.</sch:report>
+               <sch:report test="year-from-date($previous) gt year-from-date($start)">Events within a timeline must be in chronological order: the year of this event is earlier than the year of the preceding event.</sch:report>
             </sch:rule>
          </pattern>
          <pattern xmlns="http://purl.oclc.org/dsdl/schematron"
@@ -5583,30 +5589,27 @@ Suggested values include: 1] ISBN; 2] ISSN; 3] DOI; 4] URI; 5] VIAF; 6] ESTC; 7]
          </pattern>
          <optional>
             <attribute name="when">
-               <a:documentation xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0">supplies the date of the event in a standard form: a year, a year with month, or a full date.</a:documentation>
+               <a:documentation xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0">supplies the date of the event in a standard form: a year or a full date.</a:documentation>
                <choice>
                   <data type="date"/>
-                  <data type="gYearMonth"/>
                   <data type="gYear"/>
                </choice>
             </attribute>
          </optional>
          <optional>
             <attribute name="from">
-               <a:documentation xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0">indicates the starting point of the period in a standard form: a year, a year with month, or a full date.</a:documentation>
+               <a:documentation xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0">indicates the starting point of the period in a standard form: a year or a full date.</a:documentation>
                <choice>
                   <data type="date"/>
-                  <data type="gYearMonth"/>
                   <data type="gYear"/>
                </choice>
             </attribute>
          </optional>
          <optional>
             <attribute name="to">
-               <a:documentation xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0">indicates the ending point of the period in a standard form: a year, a year with month, or a full date.</a:documentation>
+               <a:documentation xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0">indicates the ending point of the period in a standard form: a year or a full date.</a:documentation>
                <choice>
                   <data type="date"/>
-                  <data type="gYearMonth"/>
                   <data type="gYear"/>
                </choice>
             </attribute>

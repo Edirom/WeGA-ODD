@@ -143,18 +143,6 @@
         </attList>
     </elementSpec>
     
-    <dataSpec ident="wega.data.temporal.timeline" mode="add" module="wega.core.module">
-        <desc versionDate="2026-11-30" xml:lang="en">The dates of events within a timeline: a date (YYYY-MM-DD), a year with month (YYYY-MM), or a year (YYYY). In contrast to wega.data.temporal.w3c it allows a year with month.</desc>
-        <desc versionDate="2026-11-30" xml:lang="de">Datumsangaben für Ereignisse eines Zeitstrahls: ein Datum (JJJJ-MM-TT), ein Jahr mit Monat (JJJJ-MM) oder ein Jahr (JJJJ). Im Unterschied zu wega.data.temporal.w3c ist die Angabe von Jahr und Monat erlaubt.</desc>
-        <content>
-            <alternate>
-                <dataRef name="date"/>
-                <dataRef name="gYearMonth"/>
-                <dataRef name="gYear"/>
-            </alternate>
-        </content>
-    </dataSpec>
-
     <elementSpec ident="listEvent" mode="change" module="namesdates">
         <gloss versionDate="2026-11-10" xml:lang="en">list of events</gloss>
         <desc versionDate="2026-11-10" xml:lang="en">contains a list of descriptions, each of which provides information about an identifiable event.</desc>
@@ -205,14 +193,17 @@
         <constraintSpec scheme="schematron" ident="timeline-events">
             <constraint>
                 <sch:rule context="tei:listEvent[@type='timeline']/tei:event">
+                    <sch:let name="start" value="(@when, @from)[1]/(if (. castable as xs:date) then xs:date(.) else if (. castable as xs:gYear) then xs:date(concat(., '-01-01')) else ())"/>
+                    <sch:let name="end" value="@to/(if (. castable as xs:date) then xs:date(.) else if (. castable as xs:gYear) then xs:date(concat(., '-12-31')) else ())"/>
+                    <sch:let name="previous" value="preceding-sibling::tei:event[1]/(@when, @from)[1]/(if (. castable as xs:date) then xs:date(.) else if (. castable as xs:gYear) then xs:date(concat(., '-01-01')) else ())"/>
                     <sch:assert test="@type=('archive', 'edition', 'outreach', 'honour', 'publication')">Events within a timeline must provide a @type of 'archive', 'edition', 'outreach', 'honour', or 'publication'.</sch:assert>
                     <sch:report test="@subtype[not(.='highlight')]">The only @subtype allowed for events within a timeline is 'highlight'.</sch:report>
                     <sch:assert test="tei:desc[not(@type)]">Events within a timeline must provide at least one desc without @type (the description of the event).</sch:assert>
                     <sch:report test="count(tei:desc[@type='date']) gt 1">Events within a timeline must not provide more than one desc of @type 'date' (the date detail).</sch:report>
                     <sch:report test="@to and not(@from)">Events within a timeline must not provide @to without @from.</sch:report>
                     <sch:assert test="@when or @from">Events within a timeline must provide a date, either @when or @from.</sch:assert>
-                    <sch:report test="@from and @to and (for $length in min((string-length(@from), string-length(@to))) return substring(@to, 1, $length) lt substring(@from, 1, $length))">The @to of an event within a timeline must not be earlier than its @from.</sch:report>
-                    <sch:report test="(@when, @from)[1] and preceding-sibling::tei:event[1]/(@when, @from)[1]/substring(., 1, 4) gt substring((@when, @from)[1], 1, 4)">Events within a timeline must be in chronological order: the year of this event is earlier than the year of the preceding event.</sch:report>
+                    <sch:report test="@from and $end lt $start">The @to of an event within a timeline must not be earlier than its @from.</sch:report>
+                    <sch:report test="year-from-date($previous) gt year-from-date($start)">Events within a timeline must be in chronological order: the year of this event is earlier than the year of the preceding event.</sch:report>
                 </sch:rule>
             </constraint>
         </constraintSpec>
@@ -225,24 +216,24 @@
         </constraintSpec>
         <attList>
             <attDef ident="when" mode="add" usage="opt">
-                <desc versionDate="2026-11-30" xml:lang="en">supplies the date of the event in a standard form: a year, a year with month, or a full date.</desc>
-                <desc versionDate="2026-11-30" xml:lang="de">gibt das Datum des Ereignisses in normalisierter Form an: ein Jahr, ein Jahr mit Monat oder ein vollständiges Datum.</desc>
+                <desc versionDate="2026-12-01" xml:lang="en">supplies the date of the event in a standard form: a year or a full date.</desc>
+                <desc versionDate="2026-12-01" xml:lang="de">gibt das Datum des Ereignisses in normalisierter Form an: ein Jahr oder ein vollständiges Datum.</desc>
                 <datatype>
-                    <dataRef key="wega.data.temporal.timeline"/>
+                    <dataRef key="wega.data.temporal.w3c"/>
                 </datatype>
             </attDef>
             <attDef ident="from" mode="add" usage="opt">
-                <desc versionDate="2026-11-30" xml:lang="en">indicates the starting point of the period in a standard form: a year, a year with month, or a full date.</desc>
-                <desc versionDate="2026-11-30" xml:lang="de">gibt den Beginn des Zeitraums in normalisierter Form an: ein Jahr, ein Jahr mit Monat oder ein vollständiges Datum.</desc>
+                <desc versionDate="2026-12-01" xml:lang="en">indicates the starting point of the period in a standard form: a year or a full date.</desc>
+                <desc versionDate="2026-12-01" xml:lang="de">gibt den Beginn des Zeitraums in normalisierter Form an: ein Jahr oder ein vollständiges Datum.</desc>
                 <datatype>
-                    <dataRef key="wega.data.temporal.timeline"/>
+                    <dataRef key="wega.data.temporal.w3c"/>
                 </datatype>
             </attDef>
             <attDef ident="to" mode="add" usage="opt">
-                <desc versionDate="2026-11-30" xml:lang="en">indicates the ending point of the period in a standard form: a year, a year with month, or a full date.</desc>
-                <desc versionDate="2026-11-30" xml:lang="de">gibt das Ende des Zeitraums in normalisierter Form an: ein Jahr, ein Jahr mit Monat oder ein vollständiges Datum.</desc>
+                <desc versionDate="2026-12-01" xml:lang="en">indicates the ending point of the period in a standard form: a year or a full date.</desc>
+                <desc versionDate="2026-12-01" xml:lang="de">gibt das Ende des Zeitraums in normalisierter Form an: ein Jahr oder ein vollständiges Datum.</desc>
                 <datatype>
-                    <dataRef key="wega.data.temporal.timeline"/>
+                    <dataRef key="wega.data.temporal.w3c"/>
                 </datatype>
             </attDef>
             <attDef ident="type" mode="add" usage="req">
