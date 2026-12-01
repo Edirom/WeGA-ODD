@@ -193,11 +193,17 @@
         <constraintSpec scheme="schematron" ident="timeline-events">
             <constraint>
                 <sch:rule context="tei:listEvent[@type='timeline']/tei:event">
+                    <sch:let name="start" value="(@when, @from)[1]/(if (. castable as xs:date) then xs:date(.) else if (. castable as xs:gYear) then xs:date(concat(., '-01-01')) else ())"/>
+                    <sch:let name="end" value="@to/(if (. castable as xs:date) then xs:date(.) else if (. castable as xs:gYear) then xs:date(concat(., '-12-31')) else ())"/>
+                    <sch:let name="previous" value="preceding-sibling::tei:event[1]/(@when, @from)[1]/(if (. castable as xs:date) then xs:date(.) else if (. castable as xs:gYear) then xs:date(concat(., '-01-01')) else ())"/>
                     <sch:assert test="@type=('archive', 'edition', 'outreach', 'honour', 'publication')">Events within a timeline must provide a @type of 'archive', 'edition', 'outreach', 'honour', or 'publication'.</sch:assert>
                     <sch:report test="@subtype[not(.='highlight')]">The only @subtype allowed for events within a timeline is 'highlight'.</sch:report>
                     <sch:assert test="tei:desc[not(@type)]">Events within a timeline must provide at least one desc without @type (the description of the event).</sch:assert>
                     <sch:report test="count(tei:desc[@type='date']) gt 1">Events within a timeline must not provide more than one desc of @type 'date' (the date detail).</sch:report>
                     <sch:report test="@to and not(@from)">Events within a timeline must not provide @to without @from.</sch:report>
+                    <sch:assert test="@when or @from">Events within a timeline must provide a date, either @when or @from.</sch:assert>
+                    <sch:report test="@from and $end lt $start">The @to of an event within a timeline must not be earlier than its @from.</sch:report>
+                    <sch:report test="year-from-date($previous) gt year-from-date($start)">Events within a timeline must be in chronological order: the year of this event is earlier than the year of the preceding event.</sch:report>
                 </sch:rule>
             </constraint>
         </constraintSpec>
@@ -209,8 +215,6 @@
             </constraint>
         </constraintSpec>
         <attList>
-            <attRef name="n" class="att.global"/>
-            <attRef name="cert" class="att.global.responsibility"/>
             <attRef name="when" class="att.datable.w3c"/>
             <attRef name="from" class="att.datable.w3c"/>
             <attRef name="to" class="att.datable.w3c"/>
