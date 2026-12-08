@@ -187,7 +187,8 @@
         <content>
             <sequence>
                 <elementRef key="label"/>
-                <elementRef key="desc" minOccurs="1" maxOccurs="unbounded"/>
+                <elementRef key="figure" minOccurs="0"/>
+                <elementRef key="desc" minOccurs="0" maxOccurs="unbounded"/>
             </sequence>
         </content>
         <constraintSpec scheme="schematron" ident="timeline-events">
@@ -196,9 +197,9 @@
                     <sch:let name="start" value="(@when, @from)[1]/(if (. castable as xs:date) then xs:date(.) else if (. castable as xs:gYear) then xs:date(concat(., '-01-01')) else ())"/>
                     <sch:let name="end" value="@to/(if (. castable as xs:date) then xs:date(.) else if (. castable as xs:gYear) then xs:date(concat(., '-12-31')) else ())"/>
                     <sch:let name="previous" value="preceding-sibling::tei:event[1]/(@when, @from)[1]/(if (. castable as xs:date) then xs:date(.) else if (. castable as xs:gYear) then xs:date(concat(., '-01-01')) else ())"/>
-                    <sch:assert test="@type=('archive', 'edition', 'outreach', 'honour', 'publication')">Events within a timeline must provide a @type of 'archive', 'edition', 'outreach', 'honour', or 'publication'.</sch:assert>
+                    <sch:assert test="@type=('archive', 'edition', 'outreach', 'honour', 'publication', 'image', 'other')">Events within a timeline must provide a @type of 'archive', 'edition', 'outreach', 'honour', 'publication', 'image', or 'other'.</sch:assert>
                     <sch:report test="@subtype[not(.='highlight')]">The only @subtype allowed for events within a timeline is 'highlight'.</sch:report>
-                    <sch:assert test="tei:desc[not(@type)]">Events within a timeline must provide at least one desc without @type (the description of the event).</sch:assert>
+                    <sch:assert test="tei:desc[not(@type)] or tei:figure">Events within a timeline must provide at least one desc without @type (the description of the event) or one figure.</sch:assert>
                     <sch:report test="count(tei:desc[@type='date']) gt 1">Events within a timeline must not provide more than one desc of @type 'date' (the date detail).</sch:report>
                     <sch:report test="@to and not(@from)">Events within a timeline must not provide @to without @from.</sch:report>
                     <sch:assert test="@when or @from">Events within a timeline must provide a date, either @when or @from.</sch:assert>
@@ -251,6 +252,18 @@
                         <desc versionDate="2026-11-10" xml:lang="en">publications.</desc>
                         <gloss versionDate="2026-11-10" xml:lang="de">Publikation</gloss>
                         <desc versionDate="2026-11-10" xml:lang="de">Veröffentlichungen.</desc>
+                    </valItem>
+                    <valItem ident="image">
+                        <gloss versionDate="2026-12-07" xml:lang="en">images</gloss>
+                        <desc versionDate="2026-12-07" xml:lang="en">images.</desc>
+                        <gloss versionDate="2026-12-07" xml:lang="de">Bilder</gloss>
+                        <desc versionDate="2026-12-07" xml:lang="de">Bilder.</desc>
+                    </valItem>
+                    <valItem ident="other">
+                        <gloss versionDate="2026-12-07" xml:lang="en">other</gloss>
+                        <desc versionDate="2026-12-07" xml:lang="en">other, anything that does not fit any of the other categories.</desc>
+                        <gloss versionDate="2026-12-07" xml:lang="de">Anderes</gloss>
+                        <desc versionDate="2026-12-07" xml:lang="de">Alles, was nicht in eine der anderen Kategorien passt.</desc>
                     </valItem>
                 </valList>
             </attDef>
