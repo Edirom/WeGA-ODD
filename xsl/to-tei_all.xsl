@@ -7,7 +7,7 @@
     exclude-result-prefixes="xs wega"
     version="2.0">
     
-    <xsl:param name="current-tei-version" as="xs:string">4.10.2</xsl:param>
+    <xsl:param name="current-tei-version" as="xs:string">4.12.0</xsl:param>
     <xsl:param name="environment" as="xs:string" select="''"/>
     <xsl:param name="facsimileAllowList" as="xs:string">D-B</xsl:param>
     <xsl:variable name="facsimileAllowListEntries" as="xs:string*" select="tokenize($facsimileAllowList, '\s+')"/>
