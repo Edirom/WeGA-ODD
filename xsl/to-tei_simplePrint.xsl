@@ -92,9 +92,21 @@
         </xsl:copy>
     </xsl:template>
     
-    <xsl:template match="event">
+    <xsl:template match="event" mode="#default">
         <xsl:element name="list">
             <xsl:apply-templates/>
+        </xsl:element>
+    </xsl:template>
+    
+    <xsl:template match="event" mode="listEvent">
+        <xsl:element name="item">
+            <xsl:apply-templates/>
+        </xsl:element>
+    </xsl:template>
+    
+    <xsl:template match="listEvent">
+        <xsl:element name="list">
+            <xsl:apply-templates mode="listEvent"/>
         </xsl:element>
     </xsl:template>
     
