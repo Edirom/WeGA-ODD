@@ -521,6 +521,17 @@
             </xsl:copy>
         </xsl:element>
     </xsl:template>
+
+    <!-- TEI all permits notes after event labels and descriptions, but not figures directly in events. -->
+    <xsl:template match="listEvent[@type = 'timeline']/event[figure]">
+        <xsl:copy>
+            <xsl:apply-templates select="@*"/>
+            <xsl:apply-templates select="node() except figure"/>
+            <note type="illustration">
+                <xsl:apply-templates select="figure"/>
+            </note>
+        </xsl:copy>
+    </xsl:template>
     
     <xsl:template match="facsimile">
         <xsl:variable name="wit" select="wega:facsimile-witness(.)"/>
